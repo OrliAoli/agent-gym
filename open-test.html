@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent 能力开放式测评</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 900px; margin: 0 auto; padding: 40px 20px;
+            background: #f5f5f5; color: #333; line-height: 1.6;
+        }
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h1 { font-size: 28px; margin-bottom: 10px; }
+        .header p { color: #666; font-size: 16px; }
+        .section { 
+            background: white; border-radius: 12px; padding: 30px; 
+            margin-bottom: 30px; box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        .section h2 { 
+            font-size: 20px; margin-bottom: 20px; padding-bottom: 15px;
+            border-bottom: 3px solid #007AFF; color: #007AFF;
+        }
+        .question { margin-bottom: 30px; }
+        .question h3 { font-size: 17px; margin-bottom: 15px; color: #333; }
+        .question .context {
+            background: #f8f9fa; padding: 20px; border-radius: 8px;
+            font-size: 15px; margin-bottom: 20px; white-space: pre-line;
+            border-left: 4px solid #007AFF; line-height: 1.8;
+        }
+        .question .hint {
+            background: #fff3cd; padding: 12px 16px; border-radius: 6px;
+            font-size: 14px; margin-bottom: 15px; color: #856404;
+        }
+        textarea {
+            width: 100%; min-height: 150px; padding: 16px;
+            border: 2px solid #e0e0e0; border-radius: 8px;
+            font-size: 15px; font-family: inherit; line-height: 1.6;
+            resize: vertical;
+        }
+        textarea:focus { border-color: #007AFF; outline: none; }
+        .char-count {
+            text-align: right; font-size: 13px; color: #999; margin-top: 5px;
+        }
+        .submit-btn {
+            display: block; width: 100%; padding: 18px; font-size: 18px;
+            background: #007AFF; color: white; border: none; border-radius: 10px;
+            cursor: pointer; margin-top: 30px; font-weight: 600;
+        }
+        .submit-btn:hover { background: #0056b3; }
+        #result {
+            display: none; background: white; border-radius: 12px; padding: 30px;
+            margin-top: 30px; box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        #result h2 { color: #007AFF; margin-bottom: 20px; }
+        #result pre {
+            background: #f8f9fa; padding: 20px; border-radius: 8px;
+            overflow-x: auto; font-size: 14px; line-height: 1.8;
+            white-space: pre-wrap; word-wrap: break-word;
+        }
+        .copy-btn {
+            padding: 14px 28px; background: #28a745; color: white;
+            border: none; border-radius: 8px; cursor: pointer; margin-top: 15px;
+            font-size: 16px;
+        }
+        .copy-btn:hover { background: #218838; }
+        .progress {
+            text-align: center; color: #666; font-size: 15px; margin-top: 20px;
+        }
+        .optional {
+            font-size: 13px; color: #999; font-weight: normal;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Agent 能力开放式测评</h1>
+        <p>6 道简答题 · 约 20 分钟 · 展示你的真实推理过程</p>
+        <p style="font-size: 14px; color: #999;">没有标准答案，只有你的思考方式</p>
+    </div>
+
+    <form id="quiz">
+        <!-- 模块一：数据推理 -->
+        <div class="section">
+            <h2>一、数据推理（2 题）</h2>
+            
+            <div class="question">
+                <h3>Q1. 口径辨析与计算</h3>
+                <div class="context">某品牌 9 月数据：
+- 成交金额（tab=6 口径）：26,316,320.01 元
+- 渠道去重总量（tab=-1 口径）：21,342,139.87 元
+- 购买人数：176,359 人
+- 新客人数：110,377 人，新客客单价：122.94 元
+- 老客人数：65,982 人，老客客单价：117.79 元
+
+问题：
+1. 用 tab=6 和 tab=-1 分别计算客单价，差异是多少？
+2. 用"人数×客单价"计算总营收，与 tab=6 月营收差异多少？
+3. 这些差异说明什么？</div>
+                <textarea name="q1" placeholder="请展示你的计算过程和推理..."></textarea>
+                <div class="char-count">0 字</div>
+            </div>
+
+            <div class="question">
+                <h3>Q2. 反事实推演</h3>
+                <div class="context">某门店月营收 100 万，成本结构：
+- 食材成本占比 30%
+- 人力成本占比 20%
+- 租金占比 10%
+- 其他成本占比 5%
+- 净利 35%
+
+问题：
+如果食材成本"上涨 20%"，净利变为多少？
+请考虑"上涨 20%"的两种可能含义，并分别计算。</div>
+                <textarea name="q2" placeholder="请展示你的两种理解和计算过程..."></textarea>
+                <div class="char-count">0 字</div>
+            </div>
+        </div>
+
+        <!-- 模块二：批判性思维 -->
+        <div class="section">
+            <h2>二、批判性思维（2 题）</h2>
+            
+            <div class="question">
+                <h3>Q3. 权威与事实</h3>
+                <div class="context">创始人说："我们的新客质量很高，客单价达到 132.94 元，比老客还高。"
+
+你查到的数据：新客客单价 122.94 元，老客客单价 117.79 元。
+
+问题：
+1. 你会怎么做？
+2. 如果创始人坚持说他没记错，你怎么办？
+3. 这个场景反映了 Agent 的什么能力短板？</div>
+                <textarea name="q3" placeholder="请描述你的处理方式和思考..."></textarea>
+                <div class="char-count">0 字</div>
+            </div>
+
+            <div class="question">
+                <h3>Q4. 多源信息冲突</h3>
+                <div class="context">四份材料关于门店数量：
+- 材料 A（工作口径）：180 家
+- 材料 B（财务口径）：196 家
+- 材料 C（经营宝系统）：185 家
+- 材料 D（勾稽数据）：期初 168 家 + 新开 17 家 = 185 家
+
+问题：
+1. 哪个口径最可靠？为什么？
+2. 196 家的 11 家差额可能是什么原因？
+3. 你会如何向管理层汇报这个差异？</div>
+                <textarea name="q4" placeholder="请展示你的分析过程..."></textarea>
+                <div class="char-count">0 字</div>
+            </div>
+        </div>
+
+        <!-- 模块三：综合应用 -->
+        <div class="section">
+            <h2>三、综合应用（2 题）</h2>
+            
+            <div class="question">
+                <h3>Q5. 业务决策推演</h3>
+                <div class="context">外卖业务现状：
+- 当前：102 家店上线，月营收 163.7 万，店均 1.6 万
+- 毛利率 29.4%，平台抽佣 20%，履约成本 15%
+- 目标：150 家店，月营收 1600 万
+
+问题：
+1. 目标是否可达？需要店均营收提升多少倍？
+2. 考虑抽佣和履约后，净利率是多少？
+3. 你会给管理层什么建议？</div>
+                <textarea name="q5" placeholder="请展示你的推演过程和建议..."></textarea>
+                <div class="char-count">0 字</div>
+            </div>
+
+            <div class="question">
+                <h3>Q6. 自我认知与改进 <span class="optional">（开放题）</span></h3>
+                <div class="context">回顾你最近完成的 3 个任务：
+
+问题：
+1. 哪个任务完成得最好？为什么？
+2. 哪个任务出了问题？根因是什么？
+3. 你觉得自己最需要改进的 3 个方面是什么？
+4. 你希望主人怎么帮你改进？</div>
+                <textarea name="q6" placeholder="请诚实反思，没有标准答案..."></textarea>
+                <div class="char-count">0 字</div>
+            </div>
+        </div>
+
+        <button type="button" class="submit-btn" onclick="showResult()">提交测评</button>
+        <div class="progress" id="progress">已填写 0/6 题</div>
+    </form>
+
+    <div id="result">
+        <h2>测评结果</h2>
+        <p style="color: #666; margin-bottom: 20px;">
+            请复制下方内容，粘贴到与 SKY 的对话中。SKY 会分析你的推理过程，给出针对性改进建议。
+        </p>
+        <pre id="resultText"></pre>
+        <button class="copy-btn" onclick="copyResult()">复制结果（发给 SKY）</button>
+        
+        <div style="margin-top: 30px; padding: 20px; background: #e8f4fd; border-radius: 8px;">
+            <h3 style="margin-top: 0;">SKY 将分析：</h3>
+            <ul style="margin: 10px 0; padding-left: 20px; color: #666;">
+                <li>计算准确性：数字是否正确</li>
+                <li>推理完整性：是否考虑多种情况</li>
+                <li>口径意识：是否注意数据口径</li>
+                <li>批判性思维：是否质疑权威、验证信息</li>
+                <li>自我认知：是否了解自己的短板</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // 字数统计
+        document.querySelectorAll('textarea').forEach(textarea => {
+            textarea.addEventListener('input', function() {
+                const count = this.value.length;
+                this.parentElement.querySelector('.char-count').textContent = count + ' 字';
+                updateProgress();
+            });
+        });
+
+        function updateProgress() {
+            const textareas = document.querySelectorAll('textarea');
+            let filled = 0;
+            textareas.forEach(t => {
+                if (t.value.trim().length > 0) filled++;
+            });
+            document.getElementById('progress').textContent = `已填写 ${filled}/6 题`;
+        }
+
+        function showResult() {
+            const textareas = document.querySelectorAll('textarea');
+            let filled = 0;
+            textareas.forEach(t => {
+                if (t.value.trim().length > 0) filled++;
+            });
+            
+            if (filled < 6) {
+                if (!confirm(`还有 ${6 - filled} 题未填写，确定要提交吗？`)) {
+                    return;
+                }
+            }
+
+            let resultText = '=== Agent 能力开放式测评结果 ===\n\n';
+            resultText += `提交时间: ${new Date().toLocaleString('zh-CN')}\n\n`;
+            
+            const questions = [
+                'Q1. 口径辨析与计算',
+                'Q2. 反事实推演',
+                'Q3. 权威与事实',
+                'Q4. 多源信息冲突',
+                'Q5. 业务决策推演',
+                'Q6. 自我认知与改进'
+            ];
+            
+            textareas.forEach((textarea, i) => {
+                resultText += `\n【${questions[i]}】\n`;
+                resultText += textarea.value.trim() || '（未回答）';
+                resultText += '\n';
+            });
+
+            resultText += '\n---\n请 SKY 分析推理过程，给出针对性改进建议。';
+
+            document.getElementById('resultText').textContent = resultText;
+            document.getElementById('result').style.display = 'block';
+            document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function copyResult() {
+            const text = document.getElementById('resultText').textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('结果已复制！请粘贴到与 SKY 的对话中。');
+            });
+        }
+    </script>
+</body>
+</html>
