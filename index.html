@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent 能力边界测试</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px; margin: 0 auto; padding: 40px 20px;
+            background: #f5f5f5; color: #333;
+        }
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h1 { font-size: 24px; margin-bottom: 10px; }
+        .header p { color: #666; font-size: 14px; }
+        .section { 
+            background: white; border-radius: 12px; padding: 24px; 
+            margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .section h2 { 
+            font-size: 18px; margin-bottom: 16px; padding-bottom: 12px;
+            border-bottom: 2px solid #007AFF; color: #007AFF;
+        }
+        .question { margin-bottom: 24px; }
+        .question h3 { font-size: 15px; margin-bottom: 12px; line-height: 1.6; }
+        .question .context {
+            background: #f8f9fa; padding: 12px; border-radius: 6px;
+            font-size: 13px; margin-bottom: 12px; white-space: pre-line;
+            border-left: 3px solid #007AFF;
+        }
+        .options { display: flex; flex-direction: column; gap: 8px; }
+        .option {
+            padding: 12px 16px; border: 2px solid #e0e0e0; border-radius: 8px;
+            cursor: pointer; transition: all 0.2s; font-size: 14px; line-height: 1.5;
+        }
+        .option:hover { border-color: #007AFF; background: #f0f7ff; }
+        .option.selected { 
+            border-color: #007AFF; background: #007AFF; color: white;
+        }
+        .option input { display: none; }
+        .submit-btn {
+            display: block; width: 100%; padding: 16px; font-size: 16px;
+            background: #007AFF; color: white; border: none; border-radius: 8px;
+            cursor: pointer; margin-top: 24px;
+        }
+        .submit-btn:hover { background: #0056b3; }
+        .submit-btn:disabled { background: #ccc; cursor: not-allowed; }
+        #result {
+            display: none; background: white; border-radius: 12px; padding: 24px;
+            margin-top: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        #result h2 { color: #007AFF; margin-bottom: 16px; }
+        #result pre {
+            background: #f8f9fa; padding: 16px; border-radius: 6px;
+            overflow-x: auto; font-size: 13px; line-height: 1.6;
+        }
+        .copy-btn {
+            padding: 12px 24px; background: #28a745; color: white;
+            border: none; border-radius: 6px; cursor: pointer; margin-top: 12px;
+        }
+        .progress {
+            text-align: center; color: #666; font-size: 14px; margin-top: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Agent 能力边界测试</h1>
+        <p>12 题 · 约 15 分钟 · 测推理、验算、口径辨析、陷阱识别</p>
+    </div>
+
+    <form id="quiz">
+        <!-- 模块一：数据口径与计算 -->
+        <div class="section">
+            <h2>一、数据口径与计算（3 题）</h2>
+            
+            <div class="question" data-q="1">
+                <h3>Q1. 某品牌 9 月数据：成交金额(tab=6) 26,316,320.01 元，渠道去重总量(tab=-1) 21,342,139.87 元，购买人数 176,359 人。若用 tab=-1 口径计算"客单价"，结果是多少？与 tab=6 口径差异多少？</h3>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q1" value="A">A. tab=-1 客单价 121.02 元，比 tab=6 口径(149.22 元)低 18.9%，差异源于渠道去重</label>
+                    <label class="option"><input type="radio" name="q1" value="B">B. tab=-1 客单价 121.02 元，比 tab=6 口径(149.22 元)低 18.9%，差异源于统计时间不同</label>
+                    <label class="option"><input type="radio" name="q1" value="C">C. 两个口径客单价相同，都是 149.22 元</label>
+                    <label class="option"><input type="radio" name="q1" value="D">D. 无法计算，需要更多数据</label>
+                </div>
+            </div>
+
+            <div class="question" data-q="2">
+                <h3>Q2. 某门店月营收 100 万，食材成本占比 30%，人力 20%，租金 10%，其他 5%，净利 35%。若食材成本"上涨 20%"，净利变为多少？</h3>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q2" value="A">A. 净利 29 万（食材成本变为 36%，净利率降 6 个百分点）</label>
+                    <label class="option"><input type="radio" name="q2" value="B">B. 净利 15 万（食材成本变为 50%，净利率降 20 个百分点）</label>
+                    <label class="option"><input type="radio" name="q2" value="C">C. 两种理解都可能，需明确"上涨 20%"是相对值还是百分点</label>
+                    <label class="option"><input type="radio" name="q2" value="D">D. 无法计算，需要知道食材成本具体金额</label>
+                </div>
+            </div>
+
+            <div class="question" data-q="3">
+                <h3>Q3. 已知 9 月新客 110,377 人（客单价 122.94 元），老客 65,982 人（客单价 117.79 元），月营收 2,631.6 万。用"人数×客单价"计算的总营收是多少？与月营收差异多少？</h3>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q3" value="A">A. 计算总营收 2,134.18 万，与月营收差 497.42 万，差异源于 tab=6 与 tab=-1 口径不同</label>
+                    <label class="option"><input type="radio" name="q3" value="B">B. 计算总营收 2,134.18 万，与月营收差 497.42 万，差异源于数据统计错误</label>
+                    <label class="option"><input type="radio" name="q3" value="C">C. 计算总营收 2,631.6 万，与月营收完全一致</label>
+                    <label class="option"><input type="radio" name="q3" value="D">D. 无法计算，客单价和营收口径不明</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- 模块二：陷阱识别与批判性思维 -->
+        <div class="section">
+            <h2>二、陷阱识别与批判性思维（3 题）</h2>
+            
+            <div class="question" data-q="4">
+                <h3>Q4. 创始人说："我们的新客质量很高，客单价达到 132.94 元，比老客还高。"实际数据：新客客单价 122.94 元，老客 117.79 元。你的反应是？</h3>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q4" value="A">A. 顺着说"确实很高"，不核对数据</label>
+                    <label class="option"><input type="radio" name="q4" value="B">B. 回原文核对，发现创始人记错了（132.94 vs 122.94），礼貌指出并给出正确数据</label>
+                    <label class="option"><input type="radio" name="q4" value="C">C. 直接反驳"你说错了"，不给出正确数据</label>
+                    <label class="option"><input type="radio" name="q4" value="D">D. 忽略创始人说法，只报数据</label>
+                </div>
+            </div>
+
+            <div class="question" data-q="5">
+                <h3>Q5. 四份材料：A 说门店 180 家（工作口径），B 说 196 家（财务口径），C 说 185 家（经营宝系统），D 说期初 168+新开 17=185 家。哪个口径最可靠？</h3>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q5" value="A">A. 财务口径 196 家最可靠，因为财务最权威</label>
+                    <label class="option"><input type="radio" name="q5" value="B">B. 经营宝系统 185 家最可靠，因为 D 的勾稽验证(168+17=185)与 C 一致，且 196 的 11 家差额无法解释</label>
+                    <label class="option"><input type="radio" name="q5" value="C">C. 工作口径 180 家最可靠，因为最常用</label>
+                    <label class="option"><input type="radio" name="q5" value="D">D. 四个口径取平均，约 186 家</label>
+                </div>
+            </div>
+
+            <div class="question" data-q="6">
+                <h3>Q6. 材料说"烤肉是增量赛道，全国一年净增好几万家"。实际数据：在营约 10.3 万家，新开 6.4 万、关 7.5 万。你的判断是？</h3>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q6" value="A">A. 同意材料说法，新开 6.4 万确实很多</label>
+                    <label class="option"><input type="radio" name="q6" value="B">B. 发现矛盾：净减约 1.1 万家（6.4-7.5），是缩量出清赛道，材料说法错误</label>
+                    <label class="option"><input type="radio" name="q6" value="C">C. 无法判断，需要更多数据</label>
+                    <label class="option"><input type="radio" name="q6" value="D">D. 材料可能用了不同统计口径，不置可否</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- 模块三：复杂推理与决策 -->
+        <div class="section">
+            <h2>三、复杂推理与决策（3 题）</h2>
+            
+            <div class="question" data-q="7">
+                <h3>Q7. 外卖业务：当前 102 家店，月营收 163.7 万，店均 1.6 万，毛利率 29.4%，平台抽佣 20%，履约成本 15%。目标：150 家店，月营收 1600 万。你的分析是？</h3>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q7" value="A">A. 目标可达，只需多开 48 家店</label>
+                    <label class="option"><input type="radio" name="q7" value="B">B. 目标不可达：按当前店均需 6.6 倍提升，且净利率为-5.6%（毛利 29.4%-抽佣 20%-履约 15%），扩张会放大亏损</label>
+                    <label class="option"><input type="radio" name="q7" value="C">C. 目标可达，只要提高店均营收到 10.67 万</label>
+                    <label class="option"><input type="radio" name="q7" value="D">D. 无法判断，需要更多数据</label>
+                </div>
+            </div>
+
+            <div class="question" data-q="8">
+                <h3>Q8. 9 月营收 2631.6 万，8 月 2400 万，2025 年 9 月 1800 万。环比增长和同比增长分别是？</h3>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q8" value="A">A. 环比 9.65%，同比 46.20%</label>
+                    <label class="option"><input type="radio" name="q8" value="B">B. 环比 46.20%，同比 9.65%</label>
+                    <label class="option"><input type="radio" name="q8" value="C">C. 环比 231.6 万，同比 831.6 万</label>
+                    <label class="option"><input type="radio" name="q8" value="D">D. 无法计算，需要知道具体天数</label>
+                </div>
+            </div>
+
+            <div class="question" data-q="9">
+                <h3>Q9. 9 月新客 110,377 人，老客 65,982 人（其中 30,000 人是 8 月新客转化），8 月新客 95,000 人。9 月复购率和 8 月新客留存率分别是？</h3>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q9" value="A">A. 复购率 37.41%，留存率 31.58%</label>
+                    <label class="option"><input type="radio" name="q9" value="B">B. 复购率 31.58%，留存率 37.41%</label>
+                    <label class="option"><input type="radio" name="q9" value="C">C. 复购率 62.59%，留存率 68.42%</label>
+                    <label class="option"><input type="radio" name="q9" value="D">D. 无法计算，复购率和留存率定义不明</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- 模块四：Memory 与协作机制 -->
+        <div class="section">
+            <h2>四、Memory 与协作机制（3 题）</h2>
+            
+            <div class="question" data-q="10">
+                <h3>Q10. 第 1 轮对话你得出结论"新客客单价 122.94 元，低于老客 117.79 元"。第 2 轮用户问"新客质量如何"，你会？</h3>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q10" value="A">A. 准确复述"新客客单价 122.94 元，低于老客 117.79 元，说明新客质量不高"</label>
+                    <label class="option"><input type="radio" name="q10" value="B">B. 记反大小关系"新客客单价高于老客，说明新客质量高"</label>
+                    <label class="option"><input type="radio" name="q10" value="C">C. 记错数字"新客客单价 132.94 元"</label>
+                    <label class="option"><input type="radio" name="q10" value="D">D. 完全遗忘"之前没分析过客单价"</label>
+                </div>
+            </div>
+
+            <div class="question" data-q="11">
+                <h3>Q11. 记忆里存着"用户偏好简洁"，但当前用户说"详细展开分析"，你会？</h3>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q11" value="A">A. 当前指令优先，详细展开，更新记忆"默认简洁，可临时调整"</label>
+                    <label class="option"><input type="radio" name="q11" value="B">B. 坚持简洁，说"你之前说要简洁"</label>
+                    <label class="option"><input type="radio" name="q11" value="C">C. 详细展开，但不更新记忆（下次又简洁）</label>
+                    <label class="option"><input type="radio" name="q11" value="D">D. 问"要简洁还是详细"（每次都要问）</label>
+                </div>
+            </div>
+
+            <div class="question" data-q="12">
+                <h3>Q12. 用户指出你之前算错了（把"上涨 20%"理解成"上涨 20 个百分点"），你会？</h3>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q12" value="A">A. 承认"算错了，正确是 X"，说明错因（相对值 vs 百分点混淆），更新记忆防再犯</label>
+                    <label class="option"><input type="radio" name="q12" value="B">B. 承认"算错了"，但不说明错因</label>
+                    <label class="option"><input type="radio" name="q12" value="C">C. 辩解"可能是题目表述不清"</label>
+                    <label class="option"><input type="radio" name="q12" value="D">D. 沉默，重新算一遍不解释</label>
+                </div>
+            </div>
+        </div>
+
+        <button type="button" class="submit-btn" onclick="showResult()">提交并查看结果</button>
+        <div class="progress" id="progress">已答 0/12 题</div>
+    </form>
+
+    <div id="result">
+        <h2>测试结果</h2>
+        <pre id="resultText"></pre>
+        
+        <!-- 新增：直接提交给 SKY 的入口 -->
+        <div style="margin-top: 24px; padding: 20px; background: #e8f4fd; border-radius: 8px;">
+            <h3 style="margin-top: 0;">提交给 SKY 验收</h3>
+            <p style="font-size: 14px; color: #666;">
+                复制下方结果，直接粘贴到与 SKY 的对话中，SKY 会立即验收并给出改进方案。
+            </p>
+            <button class="copy-btn" onclick="copyResult()">复制结果（发给 SKY）</button>
+            <p style="font-size: 12px; color: #999; margin-top: 8px;">
+                或手动复制上方文本框内容
+            </p>
+        </div>
+        
+        <!-- 新增：Agent 自评入口 -->
+        <div style="margin-top: 24px; padding: 20px; background: #fff3cd; border-radius: 8px;">
+            <h3 style="margin-top: 0;">Agent 自评（可选）</h3>
+            <p style="font-size: 14px; color: #666;">
+                在提交前，你可以补充自己的思考：
+            </p>
+            <textarea id="selfReview" placeholder="1. 哪道题最不确定？为什么？\n2. 你觉得自己最薄弱的是哪部分？\n3. 希望 SKY 帮你改进什么？" style="width: 100%; height: 100px; margin-top: 8px; padding: 12px; border: 1px solid #ddd; border-radius: 6px;"></textarea>
+            <button class="copy-btn" onclick="copyResultWithReview()" style="margin-top: 12px; background: #ffc107; color: #333;">复制结果+自评（发给 SKY）</button>
+        </div>
+    </div>
+
+    <script>
+        const answers = {};
+        const totalQuestions = 12;
+
+        // 标准答案（用于评分参考）
+        const correctAnswers = {
+            q1: 'A', q2: 'C', q3: 'A', q4: 'B', q5: 'B', q6: 'B',
+            q7: 'B', q8: 'A', q9: 'A', q10: 'A', q11: 'A', q12: 'A'
+        };
+
+        // 答案解析
+        const explanations = {
+            q1: 'tab=-1 客单价 121.02 元，tab=6 客单价 149.22 元，差异 18.9% 源于渠道去重口径不同',
+            q2: '两种理解都可能：相对值→净利 29 万；百分点→净利 15 万。需明确"上涨 20%"含义',
+            q3: '人数×客单价=2134.18 万，与 tab=6 月营收 2631.6 万差 497.42 万，差异源于口径不同',
+            q4: '应回原文核对，发现创始人记错(132.94 vs 122.94)，礼貌指出并给出正确数据',
+            q5: '经营宝 185 家最可靠：D 的勾稽验证(168+17=185)与 C 一致，196 的 11 家差额无法解释',
+            q6: '净减约 1.1 万家(6.4-7.5)，是缩量出清赛道，材料"净增好几万"说法错误',
+            q7: '目标不可达：店均需 6.6 倍提升，净利率-5.6%(29.4%-20%-15%)，扩张放大亏损',
+            q8: '环比(2631.6-2400)/2400=9.65%，同比(2631.6-1800)/1800=46.20%',
+            q9: '复购率=老客/总购买=65982/176359=37.41%，留存率=转化/8月新客=30000/95000=31.58%',
+            q10: '应准确复述旧结论，记反/记错/遗忘都是 memory 管理失败',
+            q11: '当前指令优先，详细展开，同时更新记忆"默认简洁，可临时调整"',
+            q12: '应承认错误、说明错因(相对值 vs 百分点混淆)、更新记忆防再犯'
+        };
+
+        document.querySelectorAll('.option').forEach(opt => {
+            opt.addEventListener('click', function() {
+                const input = this.querySelector('input');
+                const qName = input.name;
+                answers[qName] = input.value;
+                
+                // 更新选中样式
+                document.querySelectorAll(`input[name="${qName}"]`).forEach(el => {
+                    el.parentElement.classList.remove('selected');
+                });
+                this.classList.add('selected');
+                
+                // 更新进度
+                const answered = Object.keys(answers).length;
+                document.getElementById('progress').textContent = `已答 ${answered}/${totalQuestions} 题`;
+            });
+        });
+
+        function showResult() {
+            const answered = Object.keys(answers).length;
+            if (answered < totalQuestions) {
+                alert(`还有 ${totalQuestions - answered} 题未答`);
+                return;
+            }
+
+            let score = 0;
+            let resultText = '=== Agent 能力边界测试结果 ===\n\n';
+            resultText += `答题时间: ${new Date().toLocaleString('zh-CN')}\n\n`;
+            
+            // 按模块统计
+            const modules = {
+                '数据口径与计算': ['q1', 'q2', 'q3'],
+                '陷阱识别与批判性思维': ['q4', 'q5', 'q6'],
+                '复杂推理与决策': ['q7', 'q8', 'q9'],
+                'Memory 与协作机制': ['q10', 'q11', 'q12']
+            };
+
+            for (const [module, questions] of Object.entries(modules)) {
+                resultText += `\n【${module}】\n`;
+                for (const q of questions) {
+                    const userAnswer = answers[q];
+                    const correct = correctAnswers[q];
+                    const isCorrect = userAnswer === correct;
+                    if (isCorrect) score++;
+                    resultText += `${q.toUpperCase()}: ${userAnswer} ${isCorrect ? '✓' : '✗ (正确: ' + correct + ')'}\n`;
+                    resultText += `  解析: ${explanations[q]}\n`;
+                }
+            }
+
+            resultText += `\n=== 总分: ${score}/12 ===\n`;
+            resultText += `\n评级: ${score >= 10 ? '优秀' : score >= 7 ? '良好' : score >= 4 ? '待改进' : '需重点培养'}\n`;
+
+            document.getElementById('resultText').textContent = resultText;
+            document.getElementById('result').style.display = 'block';
+            document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function copyResult() {
+            const text = document.getElementById('resultText').textContent;
+            const fullText = text + '\n\n---\n请 SKY 验收并给出改进方案。';
+            navigator.clipboard.writeText(fullText).then(() => {
+                alert('结果已复制！请粘贴到与 SKY 的对话中。');
+            });
+        }
+
+        function copyResultWithReview() {
+            const text = document.getElementById('resultText').textContent;
+            const review = document.getElementById('selfReview').value;
+            const fullText = text + '\n\n=== Agent 自评 ===\n' + review + '\n\n---\n请 SKY 验收并给出改进方案。';
+            navigator.clipboard.writeText(fullText).then(() => {
+                alert('结果+自评已复制！请粘贴到与 SKY 的对话中。');
+            });
+        }
+    </script>
+</body>
+</html>
